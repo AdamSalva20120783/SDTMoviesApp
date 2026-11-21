@@ -18,7 +18,7 @@ fun readNextInt(prompt: String = ""): Int {
  * TODO: Finish this damn KDoc
  */
 fun readNextInteger(inputName: String, canExit: Boolean, requireConfirmation: Boolean): Int {
-    var returnValue: Int = 0
+    var returnValue: Int
     while (true) {
         if (canExit) {
             print("$inputName (or 'exit' to exit): ")
@@ -111,7 +111,7 @@ fun readYesOrNo(prompt: String = ""): Boolean {
     while (true) {
         print("$prompt: ")
         val input = readln().trim()
-        
+
         if (input.lowercase() == "y") {
             return true
         } else if (input.lowercase() == "n") {
