@@ -1,7 +1,9 @@
 package ie.setu.model
 
 data class Movie(
-    val title: String,
-    val year: Int,
-    val genres: ArrayList<String>,
+    var id: Int,
+    var title: String,
+    var year: Int,
+    var genres: ArrayList<String>,
+    var country: String
 )
