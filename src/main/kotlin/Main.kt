@@ -1,17 +1,22 @@
 package ie.setu
 
 import ie.setu.model.Movie
+import ie.setu.model.MoviePerson
 import ie.setu.model.Person
+import ie.setu.model.PersonRole
+import ie.setu.service.AssignmentsService
 import ie.setu.service.MovieService
 import ie.setu.service.PersonService
 import ie.setu.utils.readNextDate
 import ie.setu.utils.readNextInteger
+import ie.setu.utils.readNextPersonRole
 import ie.setu.utils.readNextString
 import ie.setu.utils.readYesOrNo
 import java.time.LocalDate
 
 val movieService: MovieService = MovieService()
 val personService: PersonService = PersonService()
+val assignmentsService: AssignmentsService = AssignmentsService()
 
 fun main() {
     runMainMenu()
@@ -31,7 +36,7 @@ fun runMainMenu() {
             5 -> getMovieById()
             6 -> listMoviesByCountry()
             7 -> runPersonMenu()
-            //8 -> runBindingMenu()
+            8 -> runAssignmentMenu()
             else -> println("Invalid choice!")
         }
     }
@@ -55,6 +60,20 @@ fun runPersonMenu() {
     }
 }
 
+fun runAssignmentMenu() {
+    var input: Int = -1
+
+    while (input != 0) {
+        input = assignmentsMenu()
+        when (input) {
+            1 -> addAssignment()
+            2 -> listAssignments()
+            3 -> deleteAssignment()
+            else -> println("Invalid choice!")
+        }
+    }
+}
+
 fun mainMenu(): Int {
     print(
         """ 
@@ -69,13 +88,13 @@ fun mainMenu(): Int {
          6) List all movies by release country
          ----------------------------------------
          7) Enter person menu
-         8) Enter binding menu
+         8) Enter assignment menu
          ----------------------------------------
          0) Exit
          ----------------------------------------
          > """.trimMargin(">")
     )
-    return readNextInteger("Input", canExit = false, requireConfirmation = false)
+    return readNextInteger("Input")
 }
 
 fun personMenu(): Int {
@@ -95,7 +114,24 @@ fun personMenu(): Int {
          ----------------------------------------
          > """.trimMargin(">")
     )
-    return readNextInteger("Input", canExit = false, requireConfirmation = false)
+    return readNextInteger("Input")
+}
+
+fun assignmentsMenu(): Int {
+    print(
+        """ 
+         ----------------------------------------
+         MOVIE APP - Assignment Menu
+         ----------------------------------------
+         1) Add assignment
+         2) List all assignments
+         4) Delete an assignment
+         ----------------------------------------
+         0) Back to main menu
+         ----------------------------------------
+         > """.trimMargin(">")
+    )
+    return readNextInteger("Input")
 }
 
 // Movie functions
@@ -296,5 +332,81 @@ fun listPeopleByNationality() {
     println("Found ${foundPeople.size} people from $selectedCountry. Listing:")
     for (person in foundPeople) {
         println(person)
+    }
+}
+
+// Assignments
+fun addAssignment() {
+    if (movieService.getMovies().isEmpty() || personService.getPeople().isEmpty()) {
+        println("Either no movies, or no people found, unable to create an assignment!")
+        return
+    }
+    
+    var movieId: Int
+    while (true) {
+        movieId = readNextInteger("Enter movie id", requireConfirmation = true)
+        if (movieService.getMovieById(movieId) == null) {
+            println("No movie with id $movieId found!")
+            continue
+        }
+        break
+    }
+
+    var personId: Int
+    while (true) {
+        personId = readNextInteger("Enter person id", requireConfirmation = true)
+        if (personService.getPersonById(personId) == null) {
+            println("No person with id $personId found!")
+            continue
+        }
+        break
+    }
+
+    val personRole: PersonRole = readNextPersonRole("Enter person role", requireConfirmation = true)
+    val roleName: String = readNextString("Enter person role name (optional)", requireConfirmation = true)
+
+    val newAssignment: MoviePerson = MoviePerson(movieId, personId, personRole, roleName)
+
+    if (assignmentsService.addAssignment(newAssignment)) {
+        println("Successfully added assignment ${newAssignment.roleName}")
+    } else println("Assignment $newAssignment already exists, nothing has been added")
+}
+
+fun listAssignments() {
+    val assignments = assignmentsService.getAllAssignments()
+
+    if (assignments.isEmpty()) {
+        println("No assignments found")
+        return
+    }
+
+    println("Found ${assignments.size} assignments. Listing:")
+    for (assignment in assignments) {
+        println(assignment)
+    }
+}
+
+fun deleteAssignment() {
+    val movieId = readNextInteger("Enter id of the movie", requireConfirmation = true)
+    val personId = readNextInteger("Enter id of the person", requireConfirmation = true)
+    val role = readNextPersonRole("Enter person role", requireConfirmation = true)
+
+    if (assignmentsService.getAllAssignments()
+            .firstOrNull { it.movieId == movieId && it.personId == personId && it.role == role } == null
+    ) {
+        println("No assignment of person $personId to movie $movieId with role ${role.name} found!")
+        return
+    } else {
+        println("Are you sure you want to unassign person $personId from movie $movieId with role ${role.name}?")
+
+        if (!readYesOrNo("Y/N")) {
+            return
+        }
+    }
+
+    if (assignmentsService.removeAssignment(movieId, personId, role)) {
+        println("Assignment of person $personId to movie $movieId with role ${role.name} cancelled successfully")
+    } else {
+        println("Issue while deleting assignment of person $personId to movie $movieId with role ${role.name}, nothing has been removed")
     }
 }

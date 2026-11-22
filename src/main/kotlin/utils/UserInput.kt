@@ -1,33 +1,28 @@
 package ie.setu.utils
 
+import ie.setu.model.PersonRole
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.time.format.DateTimeParseException
 
-fun readNextInt(prompt: String = ""): Int {
-    while (true) {
-        print(prompt)
-
-        val value = readln().trim().toIntOrNull()
-        if (value != null) {
-            return value
-        }
-
-        println("Please enter a valid integer.")
-    }
-}
-
 /**
- * Bigger and better input reading function with more options
- * TODO: Finish this damn KDoc
+ * Reads user input until a **valid integer** is received
+ *
+ * @param prompt the prompt the function prints before receiving the user input. Appends ': ' at the end.
+ *
+ * ***Optional***, default is **"" (empty string)**
+ * @param requireConfirmation determines whether the function asks for confirmation after the value is inputted
+ *
+ * ***Optional***, default is **`false`**
+ * @return [Int] the received integer
  */
-fun readNextInteger(inputName: String, canExit: Boolean, requireConfirmation: Boolean): Int {
+fun readNextInteger(prompt: String = "", canExit: Boolean = false, requireConfirmation: Boolean = false): Int {
     var returnValue: Int
     while (true) {
         if (canExit) {
-            print("$inputName (or 'exit' to exit): ")
+            print("$prompt (or 'exit' to exit): ")
         } else {
-            print("$inputName: ")
+            print("$prompt: ")
         }
 
         var inputString = readlnOrNull() ?: ""
@@ -58,13 +53,24 @@ fun readNextInteger(inputName: String, canExit: Boolean, requireConfirmation: Bo
     return returnValue
 }
 
-fun readNextString(inputName: String, canExit: Boolean, requireConfirmation: Boolean): String {
+/**
+ * Reads user input until a **valid, non-empty string** is received
+ *
+ * @param prompt the prompt the function prints before receiving the user input. Appends ': ' at the end.
+ *
+ * ***Optional***, default is **"" (empty string)**
+ * @param requireConfirmation determines whether the function asks for confirmation after the value is inputted
+ *
+ * ***Optional***, default is **`false`**
+ * @return [String] the received integer
+ */
+fun readNextString(prompt: String, canExit: Boolean = false, requireConfirmation: Boolean = false): String {
     var inputString: String
     while (true) {
         if (canExit) {
-            print("$inputName (or 'exit' to exit): ")
+            print("$prompt (or 'exit' to exit): ")
         } else {
-            print("$inputName: ")
+            print("$prompt: ")
         }
 
         inputString = readlnOrNull() ?: ""
@@ -81,9 +87,7 @@ fun readNextString(inputName: String, canExit: Boolean, requireConfirmation: Boo
             break
         }
 
-        print("Proceed? Y/N: ")
-        val chosenNoteString = readlnOrNull() ?: ""
-        if (chosenNoteString.lowercase() == "y") {
+        if (readYesOrNo("Proceed? Y/N")) {
             break
         } else {
             continue
@@ -93,11 +97,13 @@ fun readNextString(inputName: String, canExit: Boolean, requireConfirmation: Boo
     return inputString
 }
 
+// TODO: remove?
 fun readNextLine(prompt: String = ""): String {
     print(prompt)
     return readln()
 }
 
+// TODO: remove?
 fun readNextChar(prompt: String = ""): Char {
     while (true) {
         print("$prompt: ")
@@ -111,6 +117,15 @@ fun readNextChar(prompt: String = ""): Char {
     }
 }
 
+/**
+ * Reads user input until either **'Y' or 'N'** is received
+ *
+ * The input is **non-case-sensitive**
+ * @param prompt the prompt the function prints before receiving the user input. Appends ': ' at the end.
+ *
+ * ***Optional***, default is **"" (empty string)**
+ * @return [Boolean] `true` if **'Y'** was received, `false` if **'N'** was received
+ */
 fun readYesOrNo(prompt: String = ""): Boolean {
     while (true) {
         print("$prompt: ")
@@ -126,7 +141,16 @@ fun readYesOrNo(prompt: String = ""): Boolean {
     }
 }
 
-fun readNextDate(requireConfirmation: Boolean): LocalDate {
+/**
+ * Reads user input until a **valid, [LocalDate] value** is received
+ *
+ * Default format is dd-mm-yyyy
+ * @param requireConfirmation determines whether the function asks for confirmation after the value is inputted
+ *
+ * ***Optional***, default is **`false`**
+ * @return [LocalDate] the received date
+ */
+fun readNextDate(requireConfirmation: Boolean = false): LocalDate {
     var returnValue: LocalDate
     while (true) {
         print("Enter date in format dd-mm-yyyy: ")
@@ -145,9 +169,7 @@ fun readNextDate(requireConfirmation: Boolean): LocalDate {
             break
         }
 
-        print("Proceed? Y/N:")
-        val chosenNoteString = readlnOrNull() ?: ""
-        if (chosenNoteString.lowercase() == "y") {
+        if (readYesOrNo("Proceed? Y/N")) {
             break
         } else {
             continue
@@ -155,5 +177,53 @@ fun readNextDate(requireConfirmation: Boolean): LocalDate {
     }
 
     return returnValue
+}
+
+/**
+ * Reads user input until a **valid, [PersonRole] enum value** is received.
+ *
+ * The input is **non-case-sensitive**
+ * @param prompt the prompt the function prints before receiving the user input. Appends ': ' at the end.
+ *
+ * ***Optional***, default is **"" (empty string)**
+ * @param requireConfirmation determines whether the function asks for confirmation after the value is inputted
+ *
+ * ***Optional***, default is **`false`**
+ * @return [String] the received integer
+ */
+fun readNextPersonRole(prompt: String = "", requireConfirmation: Boolean = false): PersonRole {
+    var returnValue: PersonRole
+    while (true) {
+        print("$prompt: ")
+
+        var inputString = readlnOrNull() ?: ""
+        inputString = inputString.trim().uppercase()
+
+        try {
+            returnValue = PersonRole.valueOf(inputString)
+        } catch (_: IllegalArgumentException) {
+            println("No such role exists")
+            continue
+        }
+
+        if (!requireConfirmation) {
+            break
+        }
+
+        if (readYesOrNo("Proceed? Y/N")) {
+            break
+        } else {
+            continue
+        }
+    }
+
+    return returnValue
+}
+
+// TODO: KDoc
+fun clearConsole() {
+    for (i in 1..50) {
+        println()
+    }
 }
 
