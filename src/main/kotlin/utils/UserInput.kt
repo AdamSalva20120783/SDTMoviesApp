@@ -1,5 +1,9 @@
 package ie.setu.utils
 
+import java.time.LocalDate
+import java.time.format.DateTimeFormatter
+import java.time.format.DateTimeParseException
+
 fun readNextInt(prompt: String = ""): Int {
     while (true) {
         print(prompt)
@@ -77,7 +81,7 @@ fun readNextString(inputName: String, canExit: Boolean, requireConfirmation: Boo
             break
         }
 
-        print("Proceed? Y/N:")
+        print("Proceed? Y/N: ")
         val chosenNoteString = readlnOrNull() ?: ""
         if (chosenNoteString.lowercase() == "y") {
             break
@@ -120,5 +124,36 @@ fun readYesOrNo(prompt: String = ""): Boolean {
 
         println("Please enter either 'Y' or 'N'")
     }
+}
+
+fun readNextDate(requireConfirmation: Boolean): LocalDate {
+    var returnValue: LocalDate
+    while (true) {
+        print("Enter date in format dd-mm-yyyy: ")
+
+        var inputString = readlnOrNull() ?: ""
+        inputString = inputString.trim()
+
+        try {
+            returnValue = LocalDate.parse(inputString, DateTimeFormatter.ofPattern("dd-MM-yyyy"))
+        } catch (_: DateTimeParseException) {
+            println("Invalid date format, enter again")
+            continue
+        }
+
+        if (!requireConfirmation) {
+            break
+        }
+
+        print("Proceed? Y/N:")
+        val chosenNoteString = readlnOrNull() ?: ""
+        if (chosenNoteString.lowercase() == "y") {
+            break
+        } else {
+            continue
+        }
+    }
+
+    return returnValue
 }
 
