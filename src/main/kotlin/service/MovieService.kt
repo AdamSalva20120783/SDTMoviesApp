@@ -1,5 +1,6 @@
 package ie.setu.service
 
+import ie.setu.model.Database
 import ie.setu.model.Movie
 
 class MovieService {
@@ -28,7 +29,7 @@ class MovieService {
      * Returns a list of all movies stored in the [MovieService]
      * @return `List<Movie>`
      */
-    fun getMovies(): List<Movie> = movies
+    fun getMovies(): ArrayList<Movie> = movies
 
     /**
      * Returns a single movie corresponding to the inputted [Int] id
@@ -78,5 +79,9 @@ class MovieService {
      */
     fun clearMovies() {
         movies.clear()
+    }
+
+    fun set(database: Database) {
+        movies = database.movies
     }
 }
