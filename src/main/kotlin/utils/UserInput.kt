@@ -1,9 +1,8 @@
 package ie.setu.utils
 
+import ie.setu.model.Date
 import ie.setu.model.PersonRole
 import java.time.LocalDate
-import java.time.format.DateTimeFormatter
-import java.time.format.DateTimeParseException
 
 /**
  * Reads user input until a **valid integer** is received
@@ -150,8 +149,8 @@ fun readYesOrNo(prompt: String = ""): Boolean {
  * ***Optional***, default is **`false`**
  * @return [LocalDate] the received date
  */
-fun readNextDate(requireConfirmation: Boolean = false): LocalDate {
-    var returnValue: LocalDate
+fun readNextDate(requireConfirmation: Boolean = false): Date {
+    var returnValue: Date
     while (true) {
         print("Enter date in format dd-mm-yyyy: ")
 
@@ -159,9 +158,12 @@ fun readNextDate(requireConfirmation: Boolean = false): LocalDate {
         inputString = inputString.trim()
 
         try {
-            returnValue = LocalDate.parse(inputString, DateTimeFormatter.ofPattern("dd-MM-yyyy"))
-        } catch (_: DateTimeParseException) {
-            println("Invalid date format, enter again")
+            returnValue = Date(inputString)
+        } catch (_: IndexOutOfBoundsException) {
+            println("Invalid date format, enter again ")
+            continue
+        } catch (_: IllegalArgumentException) {
+            println("Invalid date format, enter again ")
             continue
         }
 

@@ -1,9 +1,6 @@
 package ie.setu.service
 
-import ie.setu.model.MoviePerson
-import ie.setu.model.Person
-import ie.setu.model.Movie
-import ie.setu.model.PersonRole
+import ie.setu.model.*
 
 class AssignmentsService {
     private var assignments = arrayListOf<MoviePerson>()
@@ -42,4 +39,8 @@ class AssignmentsService {
     }
 
     fun getAllAssignments() = assignments
+
+    fun set(currentDatabase: Database) {
+        assignments = currentDatabase.assignments
+    }
 }

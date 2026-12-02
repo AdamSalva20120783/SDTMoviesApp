@@ -1,25 +1,28 @@
 package ie.setu
 
-import ie.setu.model.Movie
-import ie.setu.model.MoviePerson
-import ie.setu.model.Person
-import ie.setu.model.PersonRole
+import ie.setu.model.*
 import ie.setu.service.AssignmentsService
+import ie.setu.service.DatabaseService
 import ie.setu.service.MovieService
 import ie.setu.service.PersonService
-import ie.setu.utils.readNextDate
-import ie.setu.utils.readNextInteger
-import ie.setu.utils.readNextPersonRole
-import ie.setu.utils.readNextString
-import ie.setu.utils.readYesOrNo
-import java.time.LocalDate
+import ie.setu.utils.*
 
 val movieService: MovieService = MovieService()
 val personService: PersonService = PersonService()
 val assignmentsService: AssignmentsService = AssignmentsService()
 
+val databaseService: DatabaseService = DatabaseService()
+
 fun main() {
+    print(databaseService.read())
+
+    initialize()
+
     runMainMenu()
+}
+
+fun onExit() {
+    manualSave()
 }
 
 // Menus
@@ -37,10 +40,12 @@ fun runMainMenu() {
             6 -> listMoviesByCountry()
             7 -> runPersonMenu()
             8 -> runAssignmentMenu()
+            9 -> runDatabaseMenu()
             else -> println("Invalid choice!")
         }
     }
-    // TODO: Automatic save on program exit
+
+    onExit()
 }
 
 fun runPersonMenu() {
@@ -60,6 +65,7 @@ fun runPersonMenu() {
     }
 }
 
+
 fun runAssignmentMenu() {
     var input: Int = -1
 
@@ -69,6 +75,20 @@ fun runAssignmentMenu() {
             1 -> addAssignment()
             2 -> listAssignments()
             3 -> deleteAssignment()
+            else -> println("Invalid choice!")
+        }
+    }
+}
+
+fun runDatabaseMenu() {
+    var input: Int = -1
+
+    while (input != 0) {
+        input = databaseMenu()
+        when (input) {
+            1 -> manualSave()
+            2 -> manualLoad()
+            3 -> getDbDetails()
             else -> println("Invalid choice!")
         }
     }
@@ -89,6 +109,7 @@ fun mainMenu(): Int {
          ----------------------------------------
          7) Enter person menu
          8) Enter assignment menu
+         9) Enter database menu
          ----------------------------------------
          0) Exit
          ----------------------------------------
@@ -125,7 +146,24 @@ fun assignmentsMenu(): Int {
          ----------------------------------------
          1) Add assignment
          2) List all assignments
-         4) Delete an assignment
+         3) Delete an assignment
+         ----------------------------------------
+         0) Back to main menu
+         ----------------------------------------
+         > """.trimMargin(">")
+    )
+    return readNextInteger("Input")
+}
+
+fun databaseMenu(): Int {
+    print(
+        """ 
+         ----------------------------------------
+         MOVIE APP - Database menu
+         ----------------------------------------
+         1) Manual save
+         2) Manual load
+         3) Database details
          ----------------------------------------
          0) Back to main menu
          ----------------------------------------
@@ -239,7 +277,7 @@ fun listMoviesByCountry() {
 fun addPerson() {
     val firstName: String = readNextString("Enter first name", canExit = false, requireConfirmation = true)
     val lastName: String = readNextString("Enter last name", canExit = false, requireConfirmation = true)
-    val birthDate: LocalDate = readNextDate(requireConfirmation = true)
+    val birthDate: Date = readNextDate(requireConfirmation = true)
     val nationality: String = readNextString("Enter nationality", canExit = false, requireConfirmation = true)
 
     val newPerson = Person(personService.getId(), firstName, lastName, birthDate, nationality)
@@ -274,7 +312,7 @@ fun updatePerson() {
 
     val firstName: String = readNextString("Enter first name", canExit = false, requireConfirmation = true)
     val lastName: String = readNextString("Enter last name", canExit = false, requireConfirmation = true)
-    val birthDate: LocalDate = readNextDate(requireConfirmation = true)
+    val birthDate: Date = readNextDate(requireConfirmation = true)
     val nationality: String = readNextString("Enter nationality", canExit = false, requireConfirmation = true)
 
     val updatedPerson = Person(idToUpdate, firstName, lastName, birthDate, nationality)
@@ -341,7 +379,7 @@ fun addAssignment() {
         println("Either no movies, or no people found, unable to create an assignment!")
         return
     }
-    
+
     var movieId: Int
     while (true) {
         movieId = readNextInteger("Enter movie id", requireConfirmation = true)
@@ -409,4 +447,39 @@ fun deleteAssignment() {
     } else {
         println("Issue while deleting assignment of person $personId to movie $movieId with role ${role.name}, nothing has been removed")
     }
+}
+
+// DB menu functions
+
+// TODO: RENAME!
+// TODO: Make into one function maybe?
+fun manualSave() {
+    databaseService.update(movieService.getMovies(), personService.getPeople(), assignmentsService.getAllAssignments())
+
+    if (databaseService.write()) {
+        println("Successfully saved all data")
+    } else {
+        println("Issue while saving data, nothing has been written to file")
+    }
+}
+
+fun manualLoad() {
+    print("WARNING! By loading data from file, this will OVERWRITE any newly created data. Do you wish to proceed?: ")
+    if (readYesOrNo()) {
+        print(databaseService.read())
+        initialize()
+        return
+    }
+    println("Loading cancelled")
+}
+
+fun getDbDetails() {
+    throw NotImplementedError()
+}
+
+fun initialize() {
+    val currentDatabase = databaseService.getDatabase()
+    movieService.set(currentDatabase)
+    personService.set(currentDatabase)
+    assignmentsService.set(currentDatabase)
 }
