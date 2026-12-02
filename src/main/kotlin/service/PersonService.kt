@@ -1,9 +1,10 @@
 package ie.setu.service
 
+import ie.setu.model.Database
 import ie.setu.model.Person
 
 class PersonService {
-    private var people = arrayListOf<Person>()
+    private var people: ArrayList<Person> = arrayListOf()
     private var lastId = 0
     fun getId() = lastId++
 
@@ -27,7 +28,7 @@ class PersonService {
      * Returns a list of all people stored in the [PersonService]
      * @return `List<Person>`
      */
-    fun getPeople(): List<Person> = people
+    fun getPeople(): ArrayList<Person> = people
 
     /**
      * Returns a single person corresponding to the inputted [Int] id
@@ -77,5 +78,9 @@ class PersonService {
      */
     fun clearPeople() {
         people.clear()
+    }
+
+    fun set(currentDatabase: Database) {
+        people = currentDatabase.people
     }
 }
