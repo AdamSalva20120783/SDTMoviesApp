@@ -41,11 +41,11 @@ class Date(
     val month: Int,
     val year: Int
 ) : Comparable<Date> {
-    // TODO: Remove hard-coded values
+    // 1888 for the first motion picture ever, current year +1 potentially for *upcoming* movies
     init {
-        require(year in 1900..2027) { "Year out of range: $year" }
+        require(year in 1888..LocalDate.now().year + 1) { "Year out of range: $year" }
         require(month in 1..12) { "Month out of range: $month" }
-        require(day in 1..31) { "Day out of range: $day" }
+        require(day in 1..daysInMonth(month, year)) { "Day out of range: $day" }
     }
 
     constructor(date: String) : this(date.split("-")[0].toInt(), date.split("-")[1].toInt(), date.split("-")[2].toInt())
@@ -54,7 +54,25 @@ class Date(
         return "$day-$month-$year"
     }
 
+    // Is not actively used by anything AFAIK, but has to be included
     override fun compareTo(other: Date): Int = compareValuesBy(this, other, Date::year, Date::month, Date::day)
+
+    override fun equals(other: Any?): Boolean {
+        if (other !is Date) return false
+
+        if (day != other.day) return false
+        if (month != other.month) return false
+        if (year != other.year) return false
+
+        return true
+    }
+
+    override fun hashCode(): Int {
+        var result = day
+        result = 31 * result + month
+        result = 31 * result + year
+        return result
+    }
 
     companion object {
         fun isLeapYear(year: Int) =
@@ -66,4 +84,5 @@ class Date(
             else -> 31
         }
     }
+
 }
