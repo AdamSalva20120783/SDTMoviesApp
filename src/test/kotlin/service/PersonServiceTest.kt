@@ -7,6 +7,7 @@ import org.junit.jupiter.api.Assertions.*
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Nested
 import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.assertThrows
 
 class PersonServiceTest {
     private lateinit var emptyService: PersonService
@@ -286,6 +287,66 @@ class PersonServiceTest {
             assertEquals(2, populatedService.getPeople().size)
             assertEquals(dbPeople, populatedService.getPeople())
             assertNull(populatedService.getPersonById(1))
+        }
+    }
+
+    @Nested
+    inner class Date {
+        @Test
+        fun `passing an invalid value into the constructor throws the appropriate exception`() {
+            assertThrows<IllegalArgumentException> {
+                Date("This is not a valid string!")
+            }
+
+            assertThrows<IllegalArgumentException> {
+                Date("69-01-1999")
+            }
+
+            assertThrows<IllegalArgumentException> {
+                Date("01-14-1999")
+            }
+
+            assertThrows<IllegalArgumentException> {
+                Date("01-01-2069")
+            }
+
+            assertThrows<IllegalArgumentException> {
+                Date(69, 1, 1999)
+            }
+
+            assertThrows<IllegalArgumentException> {
+                Date(1, 14, 1999)
+            }
+
+            assertThrows<IllegalArgumentException> {
+                Date(1, 1, 2069)
+            }
+
+            assertThrows<IllegalArgumentException> {
+                Date("")
+            }
+        }
+
+        @Test
+        fun `passing a valid value into the constructor successfully creates an instance`() {
+            val testDate = Date(1, 1, 1999)
+
+            assertEquals(testDate, Date(1, 1, 1999))
+
+            assertEquals(testDate, Date("01-01-1999"))
+        }
+
+        @Test
+        fun `equals override function works as intended`() {
+            val date1 = Date(1, 1, 1999)
+            val date2 = Date(2, 1, 1999)
+            val date1Duplicate = Date(1, 1, 1999)
+
+            assertNotEquals(date1, date2)
+
+            assertEquals(date1, date1Duplicate)
+
+            assertEquals(date1, date1)
         }
     }
 }
