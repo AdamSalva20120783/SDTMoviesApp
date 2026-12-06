@@ -80,7 +80,20 @@ class PersonService {
         people.clear()
     }
 
-    fun set(currentDatabase: Database) {
-        people = currentDatabase.people
+    /**
+     * Sets the internal **people** collection to the one in the inputted **database**
+     *
+     * **Warning**: ***WILL remove any poeple already present***
+     *
+     * Primarily to be used at *app initialization*
+     *
+     * @param sourceDatabase the [Database] object containing the *required [Person] array*
+     */
+    fun set(sourceDatabase: Database) {
+        if (sourceDatabase.people.isEmpty()) return
+
+        people = sourceDatabase.people
+
+        lastId = people.last().id + 1
     }
 }

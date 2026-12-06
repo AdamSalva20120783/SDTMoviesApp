@@ -41,7 +41,6 @@ class Date(
     val month: Int,
     val year: Int
 ) : Comparable<Date> {
-    // 1888 for the first motion picture ever, current year +1 potentially for *upcoming* movies
     init {
         require(year in 1888..LocalDate.now().year + 1) { "Year out of range: $year" }
         require(month in 1..12) { "Month out of range: $month" }

@@ -2,6 +2,7 @@ package ie.setu.service
 
 import ie.setu.model.Database
 import ie.setu.model.Movie
+import ie.setu.model.Movie.Companion.YEAR_RANGE
 import org.junit.jupiter.api.Assertions.*
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Nested
@@ -11,22 +12,24 @@ class MovieServiceTest {
 
     private lateinit var emptyService: MovieService
     private lateinit var populatedService: MovieService
-    
+
     private lateinit var inception: Movie
     private lateinit var parasite: Movie
     private lateinit var darkKnight: Movie
     private lateinit var amelie: Movie
     private lateinit var oldboy: Movie
 
+    private lateinit var database: Database
+
     @BeforeEach
     fun setUp() {
         emptyService = MovieService()
 
-        inception = Movie(1, "Inception", 2010, arrayListOf("Action", "Sci-Fi", "Thriller"), "USA")
-        parasite = Movie(2, "Parasite", 2019, arrayListOf("Drama", "Thriller"), "South Korea")
-        darkKnight = Movie(3, "The Dark Knight", 2008, arrayListOf("Action", "Crime", "Drama"), "USA")
-        amelie = Movie(4, "Amelie", 2001, arrayListOf("Comedy", "Romance"), "France")
-        oldboy = Movie(5, "Oldboy", 2003, arrayListOf("Action", "Mystery", "Thriller"), "South Korea")
+        inception = Movie(0, "Inception", 2010, arrayListOf("Action", "Sci-Fi", "Thriller"), "USA")
+        parasite = Movie(1, "Parasite", 2019, arrayListOf("Drama", "Thriller"), "South Korea")
+        darkKnight = Movie(2, "The Dark Knight", 2008, arrayListOf("Action", "Crime", "Drama"), "USA")
+        amelie = Movie(3, "Amelie", 2001, arrayListOf("Comedy", "Romance"), "France")
+        oldboy = Movie(4, "Oldboy", 2003, arrayListOf("Action", "Mystery", "Thriller"), "South Korea")
 
         populatedService = MovieService()
         populatedService.addMovie(inception)
@@ -34,6 +37,8 @@ class MovieServiceTest {
         populatedService.addMovie(darkKnight)
         populatedService.addMovie(amelie)
         populatedService.addMovie(oldboy)
+
+        database = Database(populatedService.getMovies())
     }
 
     @Nested
@@ -57,6 +62,13 @@ class MovieServiceTest {
 
             // populatedService has never had getId() called, so it should start at 0
             assertEquals(0, populatedService.getId())
+        }
+
+        @Test
+        fun `getId returns the correct id after set`() {
+            emptyService.set(database)
+
+            assertEquals(database.movies.last().id + 1, emptyService.getId())
         }
     }
 
@@ -134,16 +146,16 @@ class MovieServiceTest {
 
         @Test
         fun `getMovieById returns the matching movie`() {
-            val found = populatedService.getMovieById(3)
+            val foundMovie = populatedService.getMovieById(3)
 
-            assertNotNull(found)
-            assertEquals(darkKnight, found)
+            assertNotNull(foundMovie)
+            assertEquals(amelie, foundMovie)
         }
 
         @Test
         fun `getMovieById returns the first and the last movie correctly`() {
-            assertEquals(inception, populatedService.getMovieById(1))
-            assertEquals(oldboy, populatedService.getMovieById(5))
+            assertEquals(inception, populatedService.getMovieById(0))
+            assertEquals(oldboy, populatedService.getMovieById(4))
         }
 
         @Test
@@ -169,7 +181,7 @@ class MovieServiceTest {
 
         @Test
         fun `deleteMovieById leaves the other movies untouched`() {
-            populatedService.deleteMovieById(2)
+            populatedService.deleteMovieById(1)
 
             assertEquals(listOf(inception, darkKnight, amelie, oldboy), populatedService.getMovies())
         }
@@ -193,21 +205,21 @@ class MovieServiceTest {
     inner class UpdateMovie {
         @Test
         fun `updateMovie replaces the stored movie and returns true`() {
-            val updated = Movie(2, "Parasite", 2019, arrayListOf("Comedy", "Drama", "Thriller"), "South Korea")
+            val updatedMovie = Movie(2, "Parasite", 2019, arrayListOf("Comedy", "Drama", "Thriller"), "South Korea")
 
-            assertTrue(populatedService.updateMovie(updated))
+            assertTrue(populatedService.updateMovie(updatedMovie))
 
-            assertEquals(updated, populatedService.getMovieById(2))
+            assertEquals(updatedMovie, populatedService.getMovieById(2))
             assertEquals(5, populatedService.getMovies().size)
         }
 
         @Test
         fun `updateMovie keeps the movie in the same position in the list`() {
-            val updated = Movie(3, "The Dark Knight Rises", 2012, arrayListOf("Action", "Drama"), "USA")
+            val updatedMovie = Movie(2, "The Dark Knight Rises", 2012, arrayListOf("Action", "Drama"), "USA")
 
-            populatedService.updateMovie(updated)
+            populatedService.updateMovie(updatedMovie)
 
-            assertEquals(updated, populatedService.getMovies()[2])
+            assertEquals(updatedMovie, populatedService.getMovies()[2])
             assertEquals(inception, populatedService.getMovies()[0])
             assertEquals(oldboy, populatedService.getMovies()[4])
         }
@@ -284,6 +296,21 @@ class MovieServiceTest {
             assertEquals(2, populatedService.getMovies().size)
             assertEquals(dbMovies, populatedService.getMovies())
             assertNull(populatedService.getMovieById(1))
+        }
+    }
+
+    // Not technically part of the Movie service, but I don't wanna have a separate file for just one test
+    @Nested
+    inner class MovieYear {
+        @Test
+        fun `movie year range coalescing works as intended`() {
+            val movieWithYearBellowRange = Movie(0, "Title", 1800, ArrayList(), "Country")
+
+            assertEquals(YEAR_RANGE.first, movieWithYearBellowRange.year)
+
+            val movieWithYearAboveRange = Movie(0, "Title", 2100, ArrayList(), "Country")
+
+            assertEquals(YEAR_RANGE.last, movieWithYearAboveRange.year)
         }
     }
 }

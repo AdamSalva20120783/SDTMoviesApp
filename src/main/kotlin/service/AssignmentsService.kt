@@ -40,6 +40,8 @@ class AssignmentsService {
 
     fun getAllAssignments() = assignments
 
+    fun getAssignmentsByMovieId(movieId: Int): List<MoviePerson> = assignments.filter { it.movieId == movieId }
+
     fun set(currentDatabase: Database) {
         assignments = currentDatabase.assignments
     }
