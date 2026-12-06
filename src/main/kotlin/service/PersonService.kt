@@ -6,6 +6,7 @@ import ie.setu.model.Person
 class PersonService {
     private var people: ArrayList<Person> = arrayListOf()
     private var lastId = 0
+
     fun getId() = lastId++
 
     /**
@@ -40,9 +41,7 @@ class PersonService {
      * Deletes the person with the corresponding ID
      * @param id [Integer] of the [Person] to delete
      */
-    fun deletePersonById(id: Int): Boolean {
-        return people.removeIf { it.id == id }
-    }
+    fun deletePersonById(id: Int): Boolean = people.removeIf { it.id == id }
 
     /**
      * Updates the selected [Person]
@@ -68,8 +67,7 @@ class PersonService {
      * @param nationality  [String]
      * @return `List<Person>`
      */
-    fun getPeopleByNationality(nationality: String): List<Person> =
-        people.filter { it.nationality.equals(nationality, ignoreCase = true) }
+    fun getPeopleByNationality(nationality: String): List<Person> = people.filter { it.nationality.equals(nationality, ignoreCase = true) }
 
     /**
      * Irreversibly clears all people in the [PersonService]

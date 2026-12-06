@@ -14,7 +14,7 @@ data class Movie(
     var title: String,
     var year: Int,
     var genres: ArrayList<String>,
-    var country: String
+    var country: String,
 ) {
     init {
         if (year !in YEAR_RANGE) {
@@ -26,11 +26,14 @@ data class Movie(
     companion object {
         val YEAR_RANGE = 1888..LocalDate.now().year + 1
 
-        fun create(id: Int, title: String, year: Int, genres: ArrayList<String>, country: String): Movie? =
-            if (year in YEAR_RANGE) Movie(id, title, year, genres, country) else null
+        fun create(
+            id: Int,
+            title: String,
+            year: Int,
+            genres: ArrayList<String>,
+            country: String,
+        ): Movie? = if (year in YEAR_RANGE) Movie(id, title, year, genres, country) else null
     }
 
-    override fun toString(): String {
-        return "ID: $id; Title: $title; Release year: $year ; Country : $country; Genres: $genres"
-    }
+    override fun toString(): String = "ID: $id; Title: $title; Release year: $year ; Country : $country; Genres: $genres"
 }

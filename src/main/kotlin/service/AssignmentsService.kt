@@ -28,7 +28,11 @@ class AssignmentsService {
      * @param personRole [PersonRole]
      * @return [Boolean] `True` if the operation was successful, `False` if it wasn't
      */
-    fun removeAssignment(movieId: Int, personId: Int, personRole: PersonRole): Boolean {
+    fun removeAssignment(
+        movieId: Int,
+        personId: Int,
+        personRole: PersonRole,
+    ): Boolean {
         if (!assignments.any { it.movieId == movieId && it.personId == personId && it.role == personRole }) {
             return false
         }

@@ -8,21 +8,21 @@ data class MoviePerson(
     var personId: Int,
     var role: PersonRole,
     // For actor's role name
-    var roleName: String? = ""
+    var roleName: String? = "",
 ) {
-    override fun toString(): String {
-        return "Movie ID: $movieId; Person ID: $personId; Role: ${role}; Rolename: $roleName"
-    }
+    override fun toString(): String = "Movie ID: $movieId; Person ID: $personId; Role: $role; Rolename: $roleName"
 }
 
-enum class PersonRole(val normalName: String) {
+enum class PersonRole(
+    val normalName: String,
+) {
     ACTOR("Actor"),
     PRODUCER("Producer"),
     DIRECTOR("Director"),
-    OTHER("Other");
+    OTHER("Other"),
+    ;
 
     companion object {
-        fun rolesToString(): String =
-            entries.joinToString("/") { it.normalName }
+        fun rolesToString(): String = entries.joinToString("/") { it.normalName }
     }
 }

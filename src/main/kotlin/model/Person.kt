@@ -9,7 +9,7 @@ data class Person(
     var firstName: String,
     var lastName: String,
     var birthDate: Date,
-    var nationality: String
+    var nationality: String,
 ) {
     fun getFullName() = "$firstName $lastName"
 
@@ -30,16 +30,15 @@ data class Person(
         return years
     }
 
-    override fun toString(): String {
-        return "ID: $id; Name: ${getFullName()}; Birth date: ${birthDate.day}-${birthDate.month} ${birthDate.year} (${getAge()}); Nationality: $nationality"
-    }
+    override fun toString(): String =
+        "ID: $id; Name: ${getFullName()}; Birth date: ${birthDate.day}-${birthDate.month} ${birthDate.year} (${getAge()}); Nationality: $nationality"
 }
 
 @Serializable
 class Date(
     val day: Int,
     val month: Int,
-    val year: Int
+    val year: Int,
 ) : Comparable<Date> {
     init {
         require(year in 1888..LocalDate.now().year + 1) { "Year out of range: $year" }
@@ -49,9 +48,7 @@ class Date(
 
     constructor(date: String) : this(date.split("-")[0].toInt(), date.split("-")[1].toInt(), date.split("-")[2].toInt())
 
-    override fun toString(): String {
-        return "$day-$month-$year"
-    }
+    override fun toString(): String = "$day-$month-$year"
 
     // Is not actively used by anything AFAIK, but has to be included
     override fun compareTo(other: Date): Int = compareValuesBy(this, other, Date::year, Date::month, Date::day)
@@ -74,14 +71,15 @@ class Date(
     }
 
     companion object {
-        fun isLeapYear(year: Int) =
-            (year % 4 == 0 && year % 100 != 0) || year % 400 == 0
+        fun isLeapYear(year: Int) = (year % 4 == 0 && year % 100 != 0) || year % 400 == 0
 
-        fun daysInMonth(month: Int, year: Int) = when (month) {
+        fun daysInMonth(
+            month: Int,
+            year: Int,
+        ) = when (month) {
             2 -> if (isLeapYear(year)) 29 else 28
             4, 6, 9, 11 -> 30
             else -> 31
         }
     }
-
 }

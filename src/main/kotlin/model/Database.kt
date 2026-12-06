@@ -8,7 +8,5 @@ data class Database(
     var people: ArrayList<Person> = arrayListOf(),
     var assignments: ArrayList<MoviePerson> = arrayListOf(),
 ) {
-    fun isEmpty(): Boolean {
-        return movies.isEmpty() && people.isEmpty() && assignments.isEmpty()
-    }
+    fun isEmpty(): Boolean = movies.isEmpty() && people.isEmpty() && assignments.isEmpty()
 }
