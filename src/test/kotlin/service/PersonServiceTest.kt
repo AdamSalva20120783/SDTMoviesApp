@@ -13,7 +13,6 @@ class PersonServiceTest {
     private lateinit var emptyService: PersonService
     private lateinit var populatedService: PersonService
 
-    // Hard-coded people (ids 1-5)
     private lateinit var alice: Person
     private lateinit var bob: Person
     private lateinit var carla: Person
@@ -24,11 +23,11 @@ class PersonServiceTest {
     fun setUp() {
         emptyService = PersonService()
 
-        alice = Person(1, "Alice", "Murphy", Date(15, 3, 1990), "Irish")
-        bob = Person(2, "Bob", "Smith", Date(2, 7, 1985), "British")
-        carla = Person(3, "Carla", "Gomez", Date(21, 11, 1995), "Spanish")
-        david = Person(4, "David", "Murphy", Date(8, 1, 2000), "Irish")
-        emma = Person(5, "Emma", "Dubois", Date(30, 9, 1978), "French")
+        alice = Person(0, "Alice", "Murphy", Date(15, 3, 1990), "Irish")
+        bob = Person(1, "Bob", "Smith", Date(2, 7, 1985), "British")
+        carla = Person(2, "Carla", "Gomez", Date(21, 11, 1995), "Spanish")
+        david = Person(3, "David", "Murphy", Date(8, 1, 2000), "Irish")
+        emma = Person(4, "Emma", "Dubois", Date(30, 9, 1978), "French")
 
         populatedService = PersonService()
         populatedService.addPerson(alice)
@@ -134,7 +133,7 @@ class PersonServiceTest {
     inner class GetPersonById {
         @Test
         fun `returns the matching person`() {
-            val found = populatedService.getPersonById(3)
+            val found = populatedService.getPersonById(2)
 
             assertNotNull(found)
             assertSame(carla, found)
@@ -142,8 +141,8 @@ class PersonServiceTest {
 
         @Test
         fun `returns the first and the last person correctly`() {
-            assertSame(alice, populatedService.getPersonById(1))
-            assertSame(emma, populatedService.getPersonById(5))
+            assertSame(alice, populatedService.getPersonById(0))
+            assertSame(emma, populatedService.getPersonById(4))
         }
 
         @Test
@@ -169,7 +168,7 @@ class PersonServiceTest {
 
         @Test
         fun `leaves the other people untouched`() {
-            populatedService.deletePersonById(2)
+            populatedService.deletePersonById(1)
 
             assertEquals(listOf(alice, carla, david, emma), populatedService.getPeople())
         }
@@ -206,7 +205,7 @@ class PersonServiceTest {
 
         @Test
         fun `keeps the person in the same position in the list`() {
-            val updated = Person(3, "Carla", "Gomez-Lopez", carla.birthDate, "Spanish")
+            val updated = Person(2, "Carla", "Gomez-Lopez", carla.birthDate, "Spanish")
 
             populatedService.updatePerson(updated)
 
