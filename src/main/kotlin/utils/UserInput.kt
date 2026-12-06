@@ -1,6 +1,7 @@
 package ie.setu.utils
 
 import ie.setu.model.Date
+import ie.setu.model.Movie.Companion.YEAR_RANGE
 import ie.setu.model.PersonRole
 import java.time.LocalDate
 
@@ -40,9 +41,68 @@ fun readNextInteger(prompt: String = "", canExit: Boolean = false, requireConfir
             break
         }
 
-        print("Proceed? Y/N:")
-        val chosenNoteString = readlnOrNull() ?: ""
-        if (chosenNoteString.lowercase() == "y") {
+        if (readYesOrNo("You've entered [$inputString] Proceed? Y/N")) {
+            break
+        } else {
+            continue
+        }
+    }
+
+    return returnValue
+}
+
+/**
+ * Reads user input until a **valid year** that is within the set values is received
+ *
+ * @param prompt the prompt the function prints before receiving the user input. Appends ': ' at the end.
+ *
+ * ***Optional***, default is *Enter valid year ($YEAR_RANGE):*
+ * @param requireConfirmation determines whether the function asks for confirmation after the value is inputted
+ *
+ * ***Optional***, default is **`false`**
+ *
+ *@param isOptional determines whether a blank value can be entered
+ *
+ * ***Optional***, default is **`false`**
+ *
+ * @return [Int] the received year
+ */
+fun readNextYear(
+    prompt: String = "Enter valid year ($YEAR_RANGE): ",
+    requireConfirmation: Boolean = false,
+    isOptional: Boolean = false
+): Int {
+    var returnValue: Int = 0
+    while (true) {
+        print("$prompt: ")
+
+        var inputString = readlnOrNull() ?: ""
+        inputString = inputString.trim()
+
+        if (inputString.isEmpty() && !isOptional) {
+            println("Enter non-empty value")
+            continue
+        }
+
+        if (!isOptional) {
+            try {
+                returnValue = inputString.toInt()
+            } catch (_: NumberFormatException) {
+                println("Invalid value, enter again")
+                continue
+            }
+
+            if (returnValue !in YEAR_RANGE) {
+                println("Year not in valid range (${YEAR_RANGE}), enter again")
+                continue
+            }
+        }
+
+        if (!requireConfirmation) {
+            break
+        }
+
+        if (readYesOrNo("You've entered [$returnValue] Proceed? Y/N")) {
             break
         } else {
             continue
@@ -58,12 +118,23 @@ fun readNextInteger(prompt: String = "", canExit: Boolean = false, requireConfir
  * @param prompt the prompt the function prints before receiving the user input. Appends ': ' at the end.
  *
  * ***Optional***, default is **"" (empty string)**
+ *
  * @param requireConfirmation determines whether the function asks for confirmation after the value is inputted
  *
  * ***Optional***, default is **`false`**
+ *
+ * @param isOptional determines whether a blank value can be entered
+ *
+ * ***Optional***, default is **`false`**
+ *
  * @return [String] the received integer
  */
-fun readNextString(prompt: String, canExit: Boolean = false, requireConfirmation: Boolean = false): String {
+fun readNextString(
+    prompt: String,
+    canExit: Boolean = false,
+    requireConfirmation: Boolean = false,
+    isOptional: Boolean = false
+): String {
     var inputString: String
     while (true) {
         if (canExit) {
@@ -77,7 +148,7 @@ fun readNextString(prompt: String, canExit: Boolean = false, requireConfirmation
 
         if (inputString.lowercase() == "exit" && canExit) return "" // TODO: improve
 
-        if (inputString.isEmpty()) {
+        if (inputString.isEmpty() && !isOptional) {
             println("Enter non-empty string")
             continue
         }
@@ -86,7 +157,7 @@ fun readNextString(prompt: String, canExit: Boolean = false, requireConfirmation
             break
         }
 
-        if (readYesOrNo("Proceed? Y/N")) {
+        if (readYesOrNo("You've entered [$inputString] Proceed? Y/N")) {
             break
         } else {
             continue
@@ -96,9 +167,18 @@ fun readNextString(prompt: String, canExit: Boolean = false, requireConfirmation
     return inputString
 }
 
-// TODO: remove?
+/**
+ * Prints either the default, or the supplied prompt, then waits for ***ENTER***
+ *
+ * Default prompts is: *Press ENTER to continue...*
+ * @param prompt the prompt the function prints
+ */
 fun readNextLine(prompt: String = ""): String {
-    print(prompt)
+    if (prompt.isEmpty()) {
+        println("Press ENTER to continue...")
+    } else {
+        print(prompt)
+    }
     return readln()
 }
 
@@ -141,18 +221,23 @@ fun readYesOrNo(prompt: String = ""): Boolean {
 }
 
 /**
- * Reads user input until a **valid, [LocalDate] value** is received
+ * Reads user input until a **valid, [Date] value** is received
  *
  * Default format is dd-mm-yyyy
+ *
+ * @param prompt the prompt the function prints before receiving the user input. Appends ': ' at the end.
+ *
+ * ***Optional***, default is *Enter date in format dd-mm-yyyy:*
+ *
  * @param requireConfirmation determines whether the function asks for confirmation after the value is inputted
  *
  * ***Optional***, default is **`false`**
  * @return [LocalDate] the received date
  */
-fun readNextDate(requireConfirmation: Boolean = false): Date {
+fun readNextDate(prompt: String = "Enter date in format dd-mm-yyyy: ", requireConfirmation: Boolean = false): Date {
     var returnValue: Date
     while (true) {
-        print("Enter date in format dd-mm-yyyy: ")
+        print(prompt)
 
         var inputString = readlnOrNull() ?: ""
         inputString = inputString.trim()
@@ -171,7 +256,7 @@ fun readNextDate(requireConfirmation: Boolean = false): Date {
             break
         }
 
-        if (readYesOrNo("Proceed? Y/N")) {
+        if (readYesOrNo("You've entered [$returnValue] Proceed? Y/N")) {
             break
         } else {
             continue
@@ -195,8 +280,10 @@ fun readNextDate(requireConfirmation: Boolean = false): Date {
  */
 fun readNextPersonRole(prompt: String = "", requireConfirmation: Boolean = false): PersonRole {
     var returnValue: PersonRole
+    val roleOptions: String = PersonRole.rolesToString()
+
     while (true) {
-        print("$prompt: ")
+        print("$prompt [$roleOptions]: ")
 
         var inputString = readlnOrNull() ?: ""
         inputString = inputString.trim().uppercase()
@@ -213,6 +300,69 @@ fun readNextPersonRole(prompt: String = "", requireConfirmation: Boolean = false
         }
 
         if (readYesOrNo("Proceed? Y/N")) {
+            break
+        } else {
+            continue
+        }
+    }
+
+    return returnValue
+}
+
+/**
+ * Reads user input until a **valid List of strings** is received
+ *
+ * @param prompt the prompt the function prints before receiving the user input. Appends ': ' at the end.
+ *
+ * ***Optional***, default is *Enter set of values separated by ';':*
+ *
+ * @param separator the character used to separate the input string into the separate values
+ *
+ * ***Optional***, default is **;**
+ *
+ * @param requireConfirmation determines whether the function asks for confirmation after the value is inputted
+ *
+ * ***Optional***, default is **`false`**
+ *
+ * @param isOptional determines whether a blank value can be entered
+ *
+ * ***Optional***, default is **`false`**
+ *
+ * @return `List<String>` the received List of strings
+ */
+fun readNextStringArray(
+    prompt: String = "Enter set of values separated by ';':",
+    separator: Char = ';',
+    requireConfirmation: Boolean = false,
+    isOptional: Boolean = false
+): List<String> {
+    var returnValue: List<String>
+    while (true) {
+        print("$prompt: ")
+
+        var inputString: String = readlnOrNull() ?: ""
+        inputString = inputString.trim()
+
+
+        if (inputString.isEmpty() && !isOptional) {
+            println("Enter non-empty string")
+            continue
+        }
+
+        returnValue = inputString.split(separator)
+
+        returnValue = returnValue.filter { it.isNotBlank() }
+
+        if (returnValue.isEmpty() && !isOptional) {
+            println("No valid values entered")
+            continue
+        }
+
+        if (!requireConfirmation) {
+            break
+        }
+
+        if (readYesOrNo("You've entered ${returnValue.count()} values $returnValue Proceed? Y/N")) {
             break
         } else {
             continue
