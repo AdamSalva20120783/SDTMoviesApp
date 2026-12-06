@@ -73,7 +73,7 @@ class MovieService {
         movies.filter { it.country.equals(country, ignoreCase = true) }
 
     /**
-     * Irreversibly clears all movies in the [MovieService]
+     * ***Irreversibly clears*** all movies in the [MovieService]
      *
      * Primarily for **testing**
      */
@@ -81,7 +81,20 @@ class MovieService {
         movies.clear()
     }
 
-    fun set(database: Database) {
-        movies = database.movies
+    /**
+     * Sets the internal **movies** collection to the one in the inputted **database**, and adjusts [lastId] accordingly
+     *
+     * **Warning**: ***WILL remove any movies already present***
+     *
+     * Primarily to be used at *app initialization*
+     *
+     * @param sourceDatabase the [Database] object containing the *required [Movie] array*
+     */
+    fun set(sourceDatabase: Database) {
+        if (sourceDatabase.movies.isEmpty()) return
+
+        movies = sourceDatabase.movies
+
+        lastId = movies.last().id + 1
     }
 }
