@@ -2,7 +2,7 @@ name: Deploy Dokka docs to GitHub Pages
 
 on:
   push:
-    branches: [ "master" ]      # change if your default branch differs
+    branches: [ "master" ]
   pull_request:
     branches: [ "master" ]
   # lets you run it manually from the Actions tab
