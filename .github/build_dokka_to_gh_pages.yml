@@ -2,7 +2,7 @@ name: Deploy Dokka docs to GitHub Pages
 
 on:
   push:
-    branches: [main]      # change if your default branch differs
+    branches: [master]      # change if your default branch differs
   workflow_dispatch:      # lets you run it manually from the Actions tab
 
 permissions:
