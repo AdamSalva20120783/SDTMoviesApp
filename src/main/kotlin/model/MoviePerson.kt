@@ -20,6 +20,7 @@ enum class PersonRole(
     PRODUCER("Producer"),
     DIRECTOR("Director"),
     OTHER("Other"),
+    WRITER("Writer"),
     ;
 
     companion object {

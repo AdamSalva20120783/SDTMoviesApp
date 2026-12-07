@@ -180,7 +180,7 @@ fun databaseMenu(): Int {
 
 // Movie functions
 fun addMovie() {
-    val title: String = readNextString("Enter title", canExit = true, requireConfirmation = true)
+    val title: String = readNextString("Enter title", canExit = false, requireConfirmation = true)
     val year: Int = readNextYear("Enter year of release", requireConfirmation = true)
     val genres: ArrayList<String> =
         ArrayList(
@@ -190,7 +190,7 @@ fun addMovie() {
                 isOptional = true,
             ),
         )
-    val country: String = readNextString("Enter country of origin", canExit = true, requireConfirmation = true)
+    val country: String = readNextString("Enter country of origin", canExit = false, requireConfirmation = true)
 
     val newMovie = Movie(movieService.getId(), title, year, genres, country)
 
@@ -312,7 +312,7 @@ fun deleteMovie() {
 }
 
 fun getMovieDetails() {
-    val id = readNextInteger("Enter movie ID", canExit = true, requireConfirmation = false)
+    val id = readNextInteger("Enter movie ID", canExit = false, requireConfirmation = false)
 
     val foundMovie: Movie? = movieService.getMovieById(id)
     if (foundMovie == null) {
@@ -545,7 +545,9 @@ fun addAssignment() {
 }
 
 fun listAssignments() {
-    val assignments = assignmentsService.getAllAssignments()
+    val assignments = assignmentsService.getAllAssignments().sortedWith(
+        compareBy<MoviePerson> { it.movieId }.thenBy { it.personId }
+    )
 
     if (assignments.isEmpty()) {
         println("No assignments found")
@@ -559,8 +561,22 @@ fun listAssignments() {
 }
 
 fun deleteAssignment() {
-    val movieId = readNextInteger("Enter id of the movie", requireConfirmation = true)
-    val personId = readNextInteger("Enter id of the person", requireConfirmation = true)
+    val movieId = readNextInteger("Enter ID of the movie", requireConfirmation = true)
+    val assignmentMovie = movieService.getMovieById(movieId)
+    if (assignmentMovie == null) {
+        println("No movie with id $movieId found")
+        return
+    }
+    println("Chosen movie: ${assignmentMovie.title}")
+
+    val personId = readNextInteger("Enter ID of the person", requireConfirmation = true)
+    val assignmentPerson = personService.getPersonById(personId)
+    if (assignmentPerson == null) {
+        println("No person with id $personId found")
+        return
+    }
+    println("Chosen person: ${assignmentPerson.getFullName()}")
+
     val role = readNextPersonRole("Enter person role", requireConfirmation = true)
 
     if (assignmentsService
@@ -570,7 +586,7 @@ fun deleteAssignment() {
         println("No assignment of person $personId to movie $movieId with role ${role.name} found!")
         return
     } else {
-        println("Are you sure you want to unassign person $personId from movie $movieId with role ${role.name}?")
+        println("Are you sure you want to unassign person ${assignmentPerson.getFullName()} from movie ${assignmentMovie.title} with role ${role.normalName}?")
 
         if (!readYesOrNo("Y/N")) {
             return
@@ -586,9 +602,7 @@ fun deleteAssignment() {
 }
 
 // DB menu functions
-
-// TODO: RENAME!
-// TODO: Make into one function maybe?
+// TODO: Rename, and make into one function maybe?
 fun manualSave() {
     databaseService.update(movieService.getMovies(), personService.getPeople(), assignmentsService.getAllAssignments())
 
@@ -599,9 +613,9 @@ fun manualSave() {
     }
 }
 
+// TODO: Rename, and maybe split into 2 functions?
 fun manualLoad() {
-    print("WARNING! By loading data from file, this will OVERWRITE any newly created data. Do you wish to proceed?: ")
-    if (readYesOrNo()) {
+    if (readYesOrNo("WARNING! By loading data from file, this will OVERWRITE any newly created data. Do you wish to proceed?")) {
         print(databaseService.read())
         initialize()
         return
