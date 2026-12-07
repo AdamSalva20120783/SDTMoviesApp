@@ -275,10 +275,11 @@ class PersonServiceTest {
     inner class SetDatabase {
         @Test
         fun `replaces the stored people with the people from the database`() {
-            val dbPeople = arrayListOf(
-                Person(10, "Grace", "Hopper", Date(9, 12, 1906), "American"),
-                Person(11, "Alan", "Turing", Date(23, 6, 1912), "British")
-            )
+            val dbPeople =
+                arrayListOf(
+                    Person(10, "Grace", "Hopper", Date(9, 12, 1906), "American"),
+                    Person(11, "Alan", "Turing", Date(23, 6, 1912), "British"),
+                )
             val database = Database(people = dbPeople)
 
             populatedService.set(database)

@@ -16,7 +16,11 @@ import java.time.LocalDate
  * ***Optional***, default is **`false`**
  * @return [Int] the received integer
  */
-fun readNextInteger(prompt: String = "", canExit: Boolean = false, requireConfirmation: Boolean = false): Int {
+fun readNextInteger(
+    prompt: String = "",
+    canExit: Boolean = false,
+    requireConfirmation: Boolean = false,
+): Int {
     var returnValue: Int
     while (true) {
         if (canExit) {
@@ -70,7 +74,7 @@ fun readNextInteger(prompt: String = "", canExit: Boolean = false, requireConfir
 fun readNextYear(
     prompt: String = "Enter valid year ($YEAR_RANGE): ",
     requireConfirmation: Boolean = false,
-    isOptional: Boolean = false
+    isOptional: Boolean = false,
 ): Int {
     var returnValue: Int = 0
     while (true) {
@@ -133,7 +137,7 @@ fun readNextString(
     prompt: String,
     canExit: Boolean = false,
     requireConfirmation: Boolean = false,
-    isOptional: Boolean = false
+    isOptional: Boolean = false,
 ): String {
     var inputString: String
     while (true) {
@@ -234,7 +238,10 @@ fun readYesOrNo(prompt: String = ""): Boolean {
  * ***Optional***, default is **`false`**
  * @return [LocalDate] the received date
  */
-fun readNextDate(prompt: String = "Enter date in format dd-mm-yyyy: ", requireConfirmation: Boolean = false): Date {
+fun readNextDate(
+    prompt: String = "Enter date in format dd-mm-yyyy: ",
+    requireConfirmation: Boolean = false,
+): Date {
     var returnValue: Date
     while (true) {
         print(prompt)
@@ -278,7 +285,10 @@ fun readNextDate(prompt: String = "Enter date in format dd-mm-yyyy: ", requireCo
  * ***Optional***, default is **`false`**
  * @return [String] the received integer
  */
-fun readNextPersonRole(prompt: String = "", requireConfirmation: Boolean = false): PersonRole {
+fun readNextPersonRole(
+    prompt: String = "",
+    requireConfirmation: Boolean = false,
+): PersonRole {
     var returnValue: PersonRole
     val roleOptions: String = PersonRole.rolesToString()
 
@@ -334,7 +344,7 @@ fun readNextStringArray(
     prompt: String = "Enter set of values separated by ';':",
     separator: Char = ';',
     requireConfirmation: Boolean = false,
-    isOptional: Boolean = false
+    isOptional: Boolean = false,
 ): List<String> {
     var returnValue: List<String>
     while (true) {
@@ -342,7 +352,6 @@ fun readNextStringArray(
 
         var inputString: String = readlnOrNull() ?: ""
         inputString = inputString.trim()
-
 
         if (inputString.isEmpty() && !isOptional) {
             println("Enter non-empty string")
@@ -378,4 +387,3 @@ fun clearConsole() {
         println()
     }
 }
-

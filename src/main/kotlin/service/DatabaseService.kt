@@ -9,7 +9,7 @@ import kotlinx.serialization.SerializationException
 
 class DatabaseService(
     private var database: Database = Database(),
-    private val serializer: Serializer = Serializer()
+    private val serializer: Serializer = Serializer(),
 ) {
     /**
      * Loads the data from the three other separate services into this instance
@@ -17,7 +17,11 @@ class DatabaseService(
      * @param people
      * @param assignments
      */
-    fun update(movies: ArrayList<Movie>, people: ArrayList<Person>, assignments: ArrayList<MoviePerson>) {
+    fun update(
+        movies: ArrayList<Movie>,
+        people: ArrayList<Person>,
+        assignments: ArrayList<MoviePerson>,
+    ) {
         database = Database(movies, people, assignments)
     }
 

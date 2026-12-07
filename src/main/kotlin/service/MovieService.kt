@@ -6,6 +6,7 @@ import ie.setu.model.Movie
 class MovieService {
     private var movies = arrayListOf<Movie>()
     private var lastId = 0
+
     fun getId() = lastId++
 
     /**
@@ -20,7 +21,7 @@ class MovieService {
             return false
         }
 
-        //movie.id = getId()
+        // movie.id = getId()
         movies.add(movie)
         return true
     }
@@ -41,9 +42,7 @@ class MovieService {
      * Deletes the movie with the corresponding ID
      * @param id [Integer] of the [Movie] to delete
      */
-    fun deleteMovieById(id: Int): Boolean {
-        return movies.removeIf { it.id == id }
-    }
+    fun deleteMovieById(id: Int): Boolean = movies.removeIf { it.id == id }
 
     /**
      * Updates the selected [Movie]
@@ -69,8 +68,7 @@ class MovieService {
      * @param country  [String]
      * @return `List<Movie>`
      */
-    fun getMoviesByCountry(country: String): List<Movie> =
-        movies.filter { it.country.equals(country, ignoreCase = true) }
+    fun getMoviesByCountry(country: String): List<Movie> = movies.filter { it.country.equals(country, ignoreCase = true) }
 
     /**
      * ***Irreversibly clears*** all movies in the [MovieService]

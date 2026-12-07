@@ -119,7 +119,7 @@ fun mainMenu(): Int {
          ----------------------------------------
          0) Exit
          ----------------------------------------
-         > """.trimMargin(">")
+         > """.trimMargin(">"),
     )
     return readNextInteger("Input")
 }
@@ -139,7 +139,7 @@ fun personMenu(): Int {
          ----------------------------------------
          0) Back to main menu
          ----------------------------------------
-         > """.trimMargin(">")
+         > """.trimMargin(">"),
     )
     return readNextInteger("Input")
 }
@@ -156,7 +156,7 @@ fun assignmentsMenu(): Int {
          ----------------------------------------
          0) Back to main menu
          ----------------------------------------
-         > """.trimMargin(">")
+         > """.trimMargin(">"),
     )
     return readNextInteger("Input")
 }
@@ -173,7 +173,7 @@ fun databaseMenu(): Int {
          ----------------------------------------
          0) Back to main menu
          ----------------------------------------
-         > """.trimMargin(">")
+         > """.trimMargin(">"),
     )
     return readNextInteger("Input")
 }
@@ -182,13 +182,14 @@ fun databaseMenu(): Int {
 fun addMovie() {
     val title: String = readNextString("Enter title", canExit = true, requireConfirmation = true)
     val year: Int = readNextYear("Enter year of release", requireConfirmation = true)
-    val genres: ArrayList<String> = ArrayList(
-        readNextStringArray(
-            prompt = "Enter set of genres, separated by `;`",
-            requireConfirmation = true,
-            isOptional = true
+    val genres: ArrayList<String> =
+        ArrayList(
+            readNextStringArray(
+                prompt = "Enter set of genres, separated by `;`",
+                requireConfirmation = true,
+                isOptional = true,
+            ),
         )
-    )
     val country: String = readNextString("Enter country of origin", canExit = true, requireConfirmation = true)
 
     val newMovie = Movie(movieService.getId(), title, year, genres, country)
@@ -196,7 +197,9 @@ fun addMovie() {
     if (movieService.addMovie(newMovie)) {
         println("Successfully added movie: ${newMovie.title}")
         changesMade = true
-    } else println("Movie ${newMovie.title}-${newMovie.year} already exists, nothing has been added")
+    } else {
+        println("Movie ${newMovie.title}-${newMovie.year} already exists, nothing has been added")
+    }
 }
 
 fun listMovies() {
@@ -229,41 +232,44 @@ fun updateMovie() {
             "Enter new title (current is: ${movieToUpdate.title})",
             canExit = false,
             requireConfirmation = true,
-            isOptional = true
+            isOptional = true,
         )
     if (title.isBlank()) {
         println("No changes to title made")
         title = movieToUpdate.title
     }
 
-    var year: Int = readNextYear(
-        "Enter new year of release (current is: ${movieToUpdate.year})",
-        requireConfirmation = true,
-        isOptional = true
-    )
+    var year: Int =
+        readNextYear(
+            "Enter new year of release (current is: ${movieToUpdate.year})",
+            requireConfirmation = true,
+            isOptional = true,
+        )
     if (year == 0) {
         println("No changes to year of release made")
         year = movieToUpdate.year
     }
 
-    var genres: ArrayList<String> = ArrayList(
-        readNextStringArray(
-            prompt = "Enter new set of genres, separated by `;` (current are: ${movieToUpdate.genres})",
-            requireConfirmation = true,
-            isOptional = true
+    var genres: ArrayList<String> =
+        ArrayList(
+            readNextStringArray(
+                prompt = "Enter new set of genres, separated by `;` (current are: ${movieToUpdate.genres})",
+                requireConfirmation = true,
+                isOptional = true,
+            ),
         )
-    )
     if (genres.isEmpty()) {
         println("No changes to genres made")
         genres = movieToUpdate.genres
     }
 
-    var country: String = readNextString(
-        "Enter new country of origin (current is: ${movieToUpdate.country})",
-        canExit = false,
-        requireConfirmation = true,
-        isOptional = true
-    )
+    var country: String =
+        readNextString(
+            "Enter new country of origin (current is: ${movieToUpdate.country})",
+            canExit = false,
+            requireConfirmation = true,
+            isOptional = true,
+        )
     if (country.isBlank()) {
         println("No changes to country made")
         country = movieToUpdate.country
@@ -324,12 +330,12 @@ fun getMovieDetails() {
          Country: ${foundMovie.country}
          Genres: ${foundMovie.genres}
          ----------------------------------------
-         > """.trimMargin(">")
+         > """.trimMargin(">"),
     )
 
     val movieAssignments = assignmentsService.getAssignmentsByMovieId(foundMovie.id)
-    println("Count: ${movieAssignments?.count()}")
-    if (movieAssignments.isNullOrEmpty()) {
+    println("Count: ${movieAssignments.count()}")
+    if (movieAssignments.isEmpty()) {
         return
     }
 
@@ -371,7 +377,9 @@ fun addPerson() {
     if (personService.addPerson(newPerson)) {
         println("Successfully added person: ${newPerson.getFullName()}")
         changesMade = true
-    } else println("Person ${newPerson.getFullName()}-${newPerson.birthDate} already exists, nothing has been added")
+    } else {
+        println("Person ${newPerson.getFullName()}-${newPerson.birthDate} already exists, nothing has been added")
+    }
 }
 
 fun listPeople() {
@@ -414,10 +422,11 @@ fun updatePerson() {
     }
 
     // cannot really be made optional, without making the function return nullable....and breaking everything
-    val birthDate: Date = readNextDate(
-        prompt = "Enter new date in format dd-mm-yyyy (current is: ${personToUpdate.birthDate}): ",
-        requireConfirmation = true
-    )
+    val birthDate: Date =
+        readNextDate(
+            prompt = "Enter new date in format dd-mm-yyyy (current is: ${personToUpdate.birthDate}): ",
+            requireConfirmation = true,
+        )
 
     var nationality: String =
         readNextString("Enter nationality", canExit = false, requireConfirmation = true, isOptional = true)
@@ -525,12 +534,14 @@ fun addAssignment() {
     val roleName: String =
         readNextString("Enter person role name (optional)", requireConfirmation = true, isOptional = true)
 
-    val newAssignment: MoviePerson = MoviePerson(movieId, personId, personRole, roleName)
+    val newAssignment = MoviePerson(movieId, personId, personRole, roleName)
 
     if (assignmentsService.addAssignment(newAssignment)) {
         println("Successfully added assignment ${newAssignment.roleName}")
         changesMade = true
-    } else println("Assignment $newAssignment already exists, nothing has been added")
+    } else {
+        println("Assignment $newAssignment already exists, nothing has been added")
+    }
 }
 
 fun listAssignments() {
@@ -552,7 +563,8 @@ fun deleteAssignment() {
     val personId = readNextInteger("Enter id of the person", requireConfirmation = true)
     val role = readNextPersonRole("Enter person role", requireConfirmation = true)
 
-    if (assignmentsService.getAllAssignments()
+    if (assignmentsService
+            .getAllAssignments()
             .firstOrNull { it.movieId == movieId && it.personId == personId && it.role == role } == null
     ) {
         println("No assignment of person $personId to movie $movieId with role ${role.name} found!")
@@ -598,7 +610,9 @@ fun manualLoad() {
 }
 
 fun getDbDetails() {
-    println("The internal database currently contains ${databaseService.getDatabase().movies.size} movies, ${databaseService.getDatabase().people.size} people and ${databaseService.getDatabase().assignments.size} assignments ")
+    println(
+        "The internal database currently contains ${databaseService.getDatabase().movies.size} movies, ${databaseService.getDatabase().people.size} people and ${databaseService.getDatabase().assignments.size} assignments ",
+    )
 }
 
 fun initialize() {

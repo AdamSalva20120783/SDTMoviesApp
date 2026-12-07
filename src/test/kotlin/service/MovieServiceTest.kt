@@ -9,7 +9,6 @@ import org.junit.jupiter.api.Nested
 import org.junit.jupiter.api.Test
 
 class MovieServiceTest {
-
     private lateinit var emptyService: MovieService
     private lateinit var populatedService: MovieService
 
@@ -74,7 +73,6 @@ class MovieServiceTest {
 
     @Nested
     inner class AddMovie {
-
         @Test
         fun `addMovie adds a movie to an empty service and returns true`() {
             assertTrue(emptyService.addMovie(inception))
@@ -143,7 +141,6 @@ class MovieServiceTest {
 
     @Nested
     inner class GetMovieById {
-
         @Test
         fun `getMovieById returns the matching movie`() {
             val foundMovie = populatedService.getMovieById(3)
@@ -285,10 +282,11 @@ class MovieServiceTest {
     inner class Set {
         @Test
         fun `set replaces the stored movies with the movies from the database`() {
-            val dbMovies = arrayListOf(
-                Movie(10, "Spirited Away", 2001, arrayListOf("Animation", "Fantasy"), "Japan"),
-                Movie(11, "City of God", 2002, arrayListOf("Crime", "Drama"), "Brazil")
-            )
+            val dbMovies =
+                arrayListOf(
+                    Movie(10, "Spirited Away", 2001, arrayListOf("Animation", "Fantasy"), "Japan"),
+                    Movie(11, "City of God", 2002, arrayListOf("Crime", "Drama"), "Brazil"),
+                )
             val database = Database(movies = dbMovies)
 
             populatedService.set(database)
