@@ -16,6 +16,7 @@ val databaseService: DatabaseService = DatabaseService()
 private var changesMade: Boolean = false
 
 fun main() {
+    // This is just a comment, I will remove it some day...
     print(databaseService.read())
 
     initialize()
