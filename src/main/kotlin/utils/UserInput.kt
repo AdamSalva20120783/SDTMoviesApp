@@ -186,7 +186,11 @@ fun readNextLine(prompt: String = ""): String {
     return readln()
 }
 
-// TODO: remove?
+@Deprecated(
+    "Probably redundant, use readNextString or readYesOrNo instead",
+    ReplaceWith("readNextString()"),
+    DeprecationLevel.WARNING
+)
 fun readNextChar(prompt: String = ""): Char {
     while (true) {
         print("$prompt: ")
